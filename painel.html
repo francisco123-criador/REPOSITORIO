@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Painel Admin - Clube Literário</title>
+<style>
+  body { font-family: Arial, sans-serif; padding:20px; background:#f4f4f4; }
+  h1,h2 { color:#333; }
+  table { width:100%; border-collapse:collapse; margin-top:10px; }
+  table, th, td { border:1px solid #ccc; }
+  th, td { padding:8px; text-align:center; }
+  input { padding:6px; margin:5px; border-radius:5px; border:1px solid #aaa; }
+  button { padding:6px 12px; margin:3px; border:none; border-radius:5px; background:#0077ff; color:white; cursor:pointer; transition:0.2s; }
+  button:hover { background:#005bcc; }
+  #mensagem { margin:10px 0; font-weight:bold; }
+  #mensagem.success { color:green; }
+  #mensagem.error { color:red; }
+</style>
+</head>
+<body>
+
+<h1>Painel do Administrador</h1>
+<button onclick="voltarDashboard()">⬅ Voltar</button>
+
+<h2>Gerenciar Usuários</h2>
+<input type="text" id="novoUsername" placeholder="Nome do usuário">
+<input type="password" id="novaSenha" placeholder="Senha (mín. 6 dígitos)">
+<button onclick="adicionarUsuario()">Adicionar Usuário</button>
+<button onclick="adicionarAdmin()">Adicionar Admin</button>
+
+<div id="mensagem"></div>
+
+<input type="text" id="filtroUsuarios" placeholder="Filtrar usuários" oninput="listarUsuarios()">
+
+<table id="tabelaUsuarios">
+  <thead>
+    <tr>
+      <th>Usuário</th>
+      <th>Senha</th>
+      <th>Tipo</th>
+      <th>Expiração</th>
+      <th>Email</th>
+      <th>Telefone</th>
+      <th>Ações</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script src="users.js"></script>
+<script>
+const usuarioLogado = JSON.parse(localStorage.getItem("usuarioLogado"));
+
+if(!usuarioLogado || usuarioLogado.tipo !== "admin"){
+  alert("⚠️ Você não tem permissão para acessar o painel!");
+  window.location.href = "login.html";
+}
+
+const mensagemBox = document.getElementById("mensagem");
+
+function mostrarMensagem(msg, tipo="success"){
+  mensagemBox.textContent = msg;
+  mensagemBox.className = tipo;
+  setTimeout(() => { mensagemBox.textContent = ""; }, 4000);
+}
+
+function listarUsuarios(){
+  const filtro = document.getElementById("filtroUsuarios").value.toLowerCase();
+  const tbody = document.querySelector("#tabelaUsuarios tbody");
+  tbody.innerHTML = "";
+
+  Users.listUsers().forEach(u=>{
+    if(u.username.toLowerCase().includes(filtro)){
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${u.username}</td>
+        <td>${u.password}</td>
+        <td>${u.tipo}</td>
+        <td>${u.expiracao}</td>
+        <td>${u.email || ""}</td>
+        <td>${u.telefone || ""}</td>
+        <td>
+          ${usuarioLogado.username === "jerbinho" || usuarioLogado.username === "guzman" ? 
+            `<button onclick="alterarSenhaPrompt('${u.username}')">Alterar Senha</button>` : ""}
+          ${u.username !== "jerbinho" && u.username !== "guzman" ? 
+            `<button onclick="removerUsuario('${u.username}')">Excluir</button>` : ""}
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+  });
+}
+
+function adicionarUsuario(){
+  const username = document.getElementById("novoUsername").value.trim();
+  const senha = document.getElementById("novaSenha").value.trim();
+  if(!username || !senha){ mostrarMensagem("Preencha usuário e senha", "error"); return; }
+
+  const res = Users.addUser(username, senha);
+  if(res.status === "error") mostrarMensagem(res.msg, "error");
+  else mostrarMensagem(res.msg, "success");
+
+  listarUsuarios();
+}
+
+function adicionarAdmin(){
+  const username = document.getElementById("novoUsername").value.trim();
+  const senha = document.getElementById("novaSenha").value.trim();
+  if(!username || !senha){ mostrarMensagem("Preencha usuário e senha", "error"); return; }
+
+  const res = Users.addAdmin(username, senha);
+  if(res.status === "error") mostrarMensagem(res.msg, "error");
+  else mostrarMensagem(res.msg, "success");
+
+  listarUsuarios();
+}
+
+function removerUsuario(username){
+  const res = Users.removeUser(username);
+  if(res.status === "error") mostrarMensagem(res.msg, "error");
+  else mostrarMensagem(res.msg, "success");
+
+  listarUsuarios();
+}
+
+function alterarSenhaPrompt(username){
+  let novaSenha = prompt(`Digite a nova senha para ${username} (mín. 6 dígitos):`);
+  if(!novaSenha) return;
+  const res = Users.alterarSenha(username,novaSenha,usuarioLogado.username);
+  if(res.status === "error") mostrarMensagem(res.msg, "error");
+  else mostrarMensagem(res.msg, "success");
+
+  listarUsuarios();
+}
+
+function voltarDashboard(){
+  window.location.href = "dashboard.html";
+}
+
+// Atualiza a lista em tempo real
+listarUsuarios();
+setInterval(listarUsuarios, 1000);
+</script>
+</body>
+</html>

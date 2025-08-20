@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Buscador de Livros PDF/EPUB (PT Prioritário)</title>
+<style>
+  body { font-family: Arial, sans-serif; text-align:center; padding:20px; background:#f4f4f4; }
+  h1 { color:#333; }
+  input { padding:10px; width:320px; border-radius:8px; border:1px solid #ccc; font-size:16px; }
+  button { padding:10px 20px; margin:10px; border:none; border-radius:8px; background:#0077ff; color:white; font-size:16px; cursor:pointer; transition:0.2s; }
+  button:hover { background:#005bcc; }
+  .links { margin-top:20px; text-align:left; max-width:700px; margin:auto; }
+  .links a { display:block; margin:6px 0; text-decoration:none; color:#0077ff; font-weight:500; }
+  .links a:hover { text-decoration:underline; color:#005bcc; }
+  .label-pt { color: green; font-weight: bold; }
+  .icon { font-weight:bold; margin-right:6px; }
+  .pdf { color:red; }
+  .epub { color:orange; }
+  h2 { margin-top:30px; color:#333; }
+</style>
+</head>
+<body>
+<h1>Buscador de Livros PDF/EPUB (PT Prioritário)</h1>
+<input type="text" id="query" placeholder="Digite sua pesquisa..." />
+<button onclick="buscar()">Buscar</button>
+<div class="links" id="resultados"></div>
+
+<script>
+function buscar() {
+    const termo = document.getElementById("query").value.trim();
+    if(!termo) { alert("Digite um termo para pesquisa!"); return; }
+
+    const box = document.getElementById("resultados");
+    box.innerHTML="";
+
+    const linksPrioritarios = [
+        { nome:"Google PDF (PT)", url:"https://www.google.com/search?q=" + encodeURIComponent(termo + " filetype:pdf lang:pt"), type:"pdf" },
+        { nome:"ZLibrary PDF (PT)", url:"https://zlibrary.pt/s/?q=" + encodeURIComponent(termo) + "&format=pdf&lang=pt", type:"pdf" },
+        { nome:"Google EPUB (PT)", url:"https://www.google.com/search?q=" + encodeURIComponent(termo + " filetype:epub lang:pt"), type:"epub" },
+        { nome:"ZLibrary EPUB (PT)", url:"https://zlibrary.pt/s/?q=" + encodeURIComponent(termo) + "&format=epub&lang=pt", type:"epub" }
+    ];
+
+    const outrosLinks = [
+        { nome:"Anna Archive PDF", url:"https://br.annas-archive.org/search.php?query=" + encodeURIComponent(termo) + "&filetype=pdf", type:"pdf" },
+        { nome:"Anna Archive EPUB", url:"https://br.annas-archive.org/search.php?query=" + encodeURIComponent(termo) + "&filetype=epub", type:"epub" },
+        { nome:"4Shared PDF", url:"https://www.4shared.com/search.jsp?q=" + encodeURIComponent(termo) + "&filetype=pdf", type:"pdf" },
+        { nome:"4Shared EPUB", url:"https://www.4shared.com/search.jsp?q=" + encodeURIComponent(termo) + "&filetype=epub", type:"epub" },
+        { nome:"Internet Archive PDF", url:"https://archive.org/search.php?query=" + encodeURIComponent(termo + " filetype:pdf"), type:"pdf" },
+        { nome:"Internet Archive EPUB", url:"https://archive.org/search.php?query=" + encodeURIComponent(termo + " filetype:epub"), type:"epub" }
+    ];
+
+    const divBusca = document.createElement("div");
+    divBusca.innerHTML="<h2>🔎 Resultados da pesquisa (PDF/EPUB PT priorizados)</h2>";
+    box.appendChild(divBusca);
+
+    let i = 1;
+
+    function criarLink(obj) {
+        const a = document.createElement("a");
+        a.href = obj.url;
+        a.target = "_blank";
+        const icone = obj.type==="pdf" ? '<span class="icon pdf">📄</span>' : '<span class="icon epub">📚</span>';
+        const labelPT = obj.nome.includes("(PT)") ? '<span class="label-pt">' + obj.nome + '</span>' : obj.nome;
+        a.innerHTML = `${i++} - ${icone}${labelPT} → ${termo}`;
+        divBusca.appendChild(a);
+    }
+
+    // Adiciona primeiro os links prioritários
+    linksPrioritarios.forEach(criarLink);
+
+    // Depois os demais
+    outrosLinks.forEach(criarLink);
+}
+</script>
+</body>
+</html>
